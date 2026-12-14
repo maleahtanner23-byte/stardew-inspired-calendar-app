@@ -7,6 +7,16 @@ import { signIn, signUp } from '@/lib/auth-client'
 
 type Mode = 'sign-in' | 'sign-up'
 
+function authErrorMessage(status: number, isSignUp: boolean) {
+  if (status === 429) return 'Too many attempts. Wait a minute and try again.'
+  if (status === 0) return "Couldn't reach the server. Check your connection and try again."
+  if (status === 403) return 'This page was blocked by a security check. Reload and try again.'
+  if (status >= 500) return 'Something went wrong on our end. Try again in a moment.'
+  return isSignUp
+    ? "Couldn't create your account. Check your details or sign in instead."
+    : 'Incorrect email or password.'
+}
+
 const inputClass =
   'pixel-inset bg-parchment px-3 py-2 leading-relaxed placeholder:text-muted-foreground/70 focus:outline-none focus-visible:ring-4 focus-visible:ring-ring'
 
@@ -26,24 +36,24 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
     setPending(true)
     setError(null)
-    let failed = false
+    let status: number | null = null
     try {
       const { error } = isSignUp
         ? await signUp.email({ email, password, name })
         : await signIn.email({ email, password })
-      failed = Boolean(error)
-    } catch {
-      failed = true
+      if (error) {
+        status = error.status ?? 500
+        console.error('Auth request failed', error.status, error.code)
+      }
+    } catch (err) {
+      status = 0
+      console.error('Auth request could not reach the server', err)
     } finally {
       setPending(false)
     }
 
-    if (failed) {
-      setError(
-        isSignUp
-          ? "Couldn't create your account. Check your details and try again."
-          : 'Incorrect email or password.',
-      )
+    if (status !== null) {
+      setError(authErrorMessage(status, isSignUp))
       return
     }
     router.push('/')
