@@ -117,7 +117,7 @@ export const NOTE_TAGS: { value: NoteTag; label: string }[] = [
 ]
 
 export type Note = {
-  id: string
+  id: number
   text: string
   tag: NoteTag
   done: boolean

@@ -17,9 +17,10 @@ type Props = {
   month: number
   day: number
   notes: Note[]
-  onAdd: (text: string, tag: NoteTag) => void
-  onToggle: (id: string) => void
-  onDelete: (id: string) => void
+  error: string | null
+  onAdd: (text: string, tag: NoteTag) => Promise<boolean>
+  onToggle: (id: number) => void
+  onDelete: (id: number) => void
 }
 
 const TAG_STYLES: Record<NoteTag, string> = {
@@ -33,21 +34,25 @@ export function NotesPanel({
   month,
   day,
   notes,
+  error,
   onAdd,
   onToggle,
   onDelete,
 }: Props) {
   const [text, setText] = useState('')
   const [tag, setTag] = useState<NoteTag>('chore')
+  const [saving, setSaving] = useState(false)
   const holiday = holidayFor(month, day)
   const doneCount = notes.filter((n) => n.done).length
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     const trimmed = text.trim()
-    if (!trimmed) return
-    onAdd(trimmed.slice(0, 200), tag)
-    setText('')
+    if (!trimmed || saving) return
+    setSaving(true)
+    const ok = await onAdd(trimmed.slice(0, 200), tag)
+    setSaving(false)
+    if (ok) setText('')
   }
 
   return (
@@ -183,13 +188,18 @@ export function NotesPanel({
             ))}
           </div>
         </fieldset>
+        {error && (
+          <p role="alert" className="text-sm font-semibold text-destructive">
+            {error}
+          </p>
+        )}
         <button
           type="submit"
-          disabled={!text.trim()}
+          disabled={!text.trim() || saving}
           className="pixel-btn font-pixel flex items-center justify-center gap-2 bg-leaf py-2 text-lg text-parchment transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
         >
           <Plus className="size-5" strokeWidth={3} />
-          Add to journal
+          {saving ? 'Saving...' : 'Add to journal'}
         </button>
       </form>
     </aside>
