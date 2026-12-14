@@ -3,18 +3,18 @@
 import { useState, type FormEvent } from 'react'
 import { Check, Plus, Star, Trash2 } from 'lucide-react'
 import {
+  MONTHS,
   NOTE_TAGS,
-  SEASON_META,
-  festivalFor,
-  weekdayFor,
+  YEAR,
+  holidayFor,
+  weekdayName,
   type Note,
   type NoteTag,
-  type Season,
 } from '@/lib/calendar'
 import { cn } from '@/lib/utils'
 
 type Props = {
-  season: Season
+  month: number
   day: number
   notes: Note[]
   onAdd: (text: string, tag: NoteTag) => void
@@ -30,7 +30,7 @@ const TAG_STYLES: Record<NoteTag, string> = {
 }
 
 export function NotesPanel({
-  season,
+  month,
   day,
   notes,
   onAdd,
@@ -39,7 +39,7 @@ export function NotesPanel({
 }: Props) {
   const [text, setText] = useState('')
   const [tag, setTag] = useState<NoteTag>('chore')
-  const festival = festivalFor(season, day)
+  const holiday = holidayFor(month, day)
   const doneCount = notes.filter((n) => n.done).length
 
   function handleSubmit(e: FormEvent) {
@@ -57,15 +57,15 @@ export function NotesPanel({
     >
       <div className="flex flex-col gap-1 border-b-4 border-dashed border-wood/40 pb-4">
         <p className="font-pixel text-sm uppercase tracking-widest text-muted-foreground">
-          {weekdayFor(day)} &middot; {SEASON_META[season].label}
+          {weekdayName(month, day)} &middot; {YEAR}
         </p>
         <h2 id="notes-heading" className="font-pixel text-3xl leading-none">
-          Day {day}
+          {MONTHS[month]} {day}
         </h2>
-        {festival && (
+        {holiday && (
           <p className="mt-2 flex items-center gap-2 bg-leaf px-2 py-1 text-sm font-semibold text-parchment">
             <Star className="size-4 fill-gold text-gold" aria-hidden="true" />
-            {festival.name} today!
+            {holiday}
           </p>
         )}
       </div>

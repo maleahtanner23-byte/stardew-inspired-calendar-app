@@ -1,35 +1,29 @@
 import { Star } from 'lucide-react'
 import {
-  DAYS_PER_SEASON,
+  MONTHS,
   WEEKDAYS,
-  dayKey,
-  festivalFor,
-  type DayKey,
+  dateKey,
+  daysInMonth,
+  holidayFor,
+  leadingBlanks,
   type Note,
-  type Season,
 } from '@/lib/calendar'
 import { cn } from '@/lib/utils'
 
 type Props = {
-  year: number
-  season: Season
+  month: number
   selectedDay: number
-  notes: Record<DayKey, Note[]>
+  notes: Record<string, Note[]>
   onSelectDay: (day: number) => void
 }
 
-const DAYS = Array.from({ length: DAYS_PER_SEASON }, (_, i) => i + 1)
+export function CalendarGrid({ month, selectedDay, notes, onSelectDay }: Props) {
+  const blanks = leadingBlanks(month)
+  const days = Array.from({ length: daysInMonth(month) }, (_, i) => i + 1)
 
-export function CalendarGrid({
-  year,
-  season,
-  selectedDay,
-  notes,
-  onSelectDay,
-}: Props) {
   return (
     <section
-      aria-label="Season calendar"
+      aria-label={`${MONTHS[month]} calendar`}
       className="pixel-frame flex flex-col gap-3 bg-card p-4 md:p-6"
     >
       <div className="grid grid-cols-7 gap-1.5 md:gap-2" aria-hidden="true">
@@ -44,9 +38,17 @@ export function CalendarGrid({
       </div>
 
       <div className="grid grid-cols-7 gap-1.5 md:gap-2">
-        {DAYS.map((day) => {
-          const festival = festivalFor(season, day)
-          const dayNotes = notes[dayKey(year, season, day)] ?? []
+        {Array.from({ length: blanks }, (_, i) => (
+          <div
+            key={`blank-${i}`}
+            aria-hidden="true"
+            className="aspect-square bg-parchment-dark/40"
+          />
+        ))}
+
+        {days.map((day) => {
+          const holiday = holidayFor(month, day)
+          const dayNotes = notes[dateKey(month, day)] ?? []
           const openCount = dayNotes.filter((n) => !n.done).length
           const isSelected = day === selectedDay
 
@@ -56,12 +58,12 @@ export function CalendarGrid({
               type="button"
               onClick={() => onSelectDay(day)}
               aria-pressed={isSelected}
-              aria-label={`Day ${day}${festival ? `, ${festival.name}` : ''}${dayNotes.length ? `, ${dayNotes.length} notes` : ''}`}
+              aria-label={`${MONTHS[month]} ${day}${holiday ? `, ${holiday}` : ''}${dayNotes.length ? `, ${dayNotes.length} notes` : ''}`}
               className={cn(
-                'pixel-inset group relative flex aspect-square flex-col justify-between p-1 text-left transition-colors md:p-2',
+                'pixel-inset relative flex aspect-square flex-col justify-between p-1 text-left transition-colors md:p-2',
                 isSelected
                   ? 'bg-gold'
-                  : festival
+                  : holiday
                     ? 'bg-parchment-dark hover:bg-gold/60'
                     : 'bg-parchment hover:bg-parchment-dark',
               )}
@@ -70,14 +72,14 @@ export function CalendarGrid({
                 {day}
               </span>
 
-              {festival && (
+              {holiday && (
                 <span className="hidden truncate text-xs font-semibold leading-tight text-ink md:block">
-                  {festival.name}
+                  {holiday}
                 </span>
               )}
 
               <span className="flex items-center justify-between gap-1">
-                {festival ? (
+                {holiday ? (
                   <Star
                     className="size-3.5 fill-leaf text-leaf md:size-4"
                     aria-hidden="true"
@@ -106,7 +108,7 @@ export function CalendarGrid({
       <div className="flex flex-wrap items-center gap-4 pt-1 text-sm text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <Star className="size-4 fill-leaf text-leaf" aria-hidden="true" />
-          Festival
+          Holiday
         </span>
         <span className="flex items-center gap-1.5">
           <span className="font-pixel grid min-w-5 place-items-center bg-leaf px-1 text-xs leading-5 text-parchment">
