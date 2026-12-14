@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { LogOut } from 'lucide-react'
 import { dateKey, type Note, type NoteTag } from '@/lib/calendar'
@@ -21,6 +21,7 @@ export function FarmCalendar({ userName, initialNotes }: Props) {
   const [selectedDay, setSelectedDay] = useState(1)
   const [notes, setNotes] = useState<Record<string, Note[]>>(initialNotes)
   const [error, setError] = useState<string | null>(null)
+  const pendingIds = useRef(new Set<number>())
 
   const selectedKey = dateKey(month, selectedDay)
 
@@ -50,16 +51,20 @@ export function FarmCalendar({ userName, initialNotes }: Props) {
   async function handleToggle(id: number) {
     const key = selectedKey
     const note = notes[key]?.find((n) => n.id === id)
-    if (!note) return
-    const flip = (list: Note[]) =>
-      list.map((n) => (n.id === id ? { ...n, done: !n.done } : n))
+    if (!note || pendingIds.current.has(id)) return
+    const target = !note.done
+    const setDone = (done: boolean) => (list: Note[]) =>
+      list.map((n) => (n.id === id ? { ...n, done } : n))
+    pendingIds.current.add(id)
     setError(null)
-    updateDay(key, flip)
+    updateDay(key, setDone(target))
     try {
-      await setNoteDone(id, !note.done)
+      await setNoteDone(id, target)
     } catch {
-      updateDay(key, flip)
+      updateDay(key, setDone(!target))
       setError("Couldn't update that note. Please try again.")
+    } finally {
+      pendingIds.current.delete(id)
     }
   }
 

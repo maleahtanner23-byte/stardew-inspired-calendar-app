@@ -26,12 +26,19 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
     setPending(true)
     setError(null)
-    const { error } = isSignUp
-      ? await signUp.email({ email, password, name })
-      : await signIn.email({ email, password })
-    setPending(false)
+    let failed = false
+    try {
+      const { error } = isSignUp
+        ? await signUp.email({ email, password, name })
+        : await signIn.email({ email, password })
+      failed = Boolean(error)
+    } catch {
+      failed = true
+    } finally {
+      setPending(false)
+    }
 
-    if (error) {
+    if (failed) {
       setError(
         isSignUp
           ? "Couldn't create your account. Check your details and try again."
