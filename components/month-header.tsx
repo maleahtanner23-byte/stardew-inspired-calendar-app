@@ -69,7 +69,7 @@ export function MonthHeader({ month, onSelectMonth }: Props) {
               key={name}
               type="button"
               onClick={() => onSelectMonth(i)}
-              aria-current={i === month ? 'date' : undefined}
+              aria-pressed={i === month}
               aria-label={`${name} ${YEAR}`}
               className={cn(
                 'pixel-btn font-pixel py-1.5 text-base transition-transform hover:-translate-y-0.5',

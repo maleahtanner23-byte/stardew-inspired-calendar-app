@@ -58,7 +58,7 @@ export function CalendarGrid({ month, selectedDay, notes, onSelectDay }: Props) 
               type="button"
               onClick={() => onSelectDay(day)}
               aria-pressed={isSelected}
-              aria-label={`${MONTHS[month]} ${day}${holiday ? `, ${holiday}` : ''}${dayNotes.length ? `, ${dayNotes.length} notes` : ''}`}
+              aria-label={`${MONTHS[month]} ${day}${holiday ? `, ${holiday}` : ''}${dayNotes.length ? `, ${dayNotes.length} ${dayNotes.length === 1 ? 'note' : 'notes'}` : ''}`}
               className={cn(
                 'pixel-inset relative flex aspect-square flex-col justify-between p-1 text-left transition-colors md:p-2',
                 isSelected
