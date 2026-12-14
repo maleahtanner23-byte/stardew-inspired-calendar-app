@@ -1,0 +1,131 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-nunito), 'Nunito', system-ui, sans-serif;
+  --font-pixel: var(--font-pixelify), 'Pixelify Sans', monospace;
+
+  --color-wood: var(--wood);
+  --color-wood-dark: var(--wood-dark);
+  --color-parchment: var(--parchment);
+  --color-parchment-dark: var(--parchment-dark);
+  --color-ink: var(--ink);
+  --color-leaf: var(--leaf);
+  --color-gold: var(--gold);
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+:root {
+  color-scheme: light;
+  /* palette: wood, parchment, ink, leaf green, gold */
+  --wood: #a5602c;
+  --wood-dark: #5c3317;
+  --parchment: #f9e4b7;
+  --parchment-dark: #e8c88a;
+  --ink: #3b2112;
+  --leaf: #4f8a2b;
+  --gold: #f3b33d;
+
+  --background: var(--wood-dark);
+  --foreground: var(--ink);
+  --card: var(--parchment);
+  --card-foreground: var(--ink);
+  --popover: var(--parchment);
+  --popover-foreground: var(--ink);
+  --primary: var(--wood);
+  --primary-foreground: var(--parchment);
+  --secondary: var(--gold);
+  --secondary-foreground: var(--ink);
+  --muted: var(--parchment-dark);
+  --muted-foreground: #6e4a2c;
+  --accent: var(--leaf);
+  --accent-foreground: var(--parchment);
+  --destructive: #b23a1f;
+  --border: var(--wood-dark);
+  --input: var(--wood-dark);
+  --ring: var(--gold);
+  --radius: 0.25rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}
+
+@layer utilities {
+  .font-pixel {
+    font-family: var(--font-pixel);
+  }
+
+  /* Chunky stepped-corner frame, like the in-game menus */
+  .pixel-frame {
+    border: 4px solid var(--wood-dark);
+    box-shadow:
+      inset 0 0 0 4px var(--wood),
+      inset 0 0 0 8px var(--gold),
+      0 6px 0 0 rgb(0 0 0 / 0.35);
+  }
+
+  .pixel-inset {
+    border: 3px solid var(--wood-dark);
+    box-shadow: inset 3px 3px 0 0 rgb(0 0 0 / 0.12);
+  }
+
+  .pixel-btn {
+    border: 3px solid var(--wood-dark);
+    box-shadow:
+      inset -3px -3px 0 0 rgb(0 0 0 / 0.2),
+      inset 3px 3px 0 0 rgb(255 255 255 / 0.25);
+  }
+  .pixel-btn:active {
+    box-shadow: inset 3px 3px 0 0 rgb(0 0 0 / 0.25);
+  }
+
+  .wood-grain {
+    background-color: var(--wood-dark);
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        rgb(0 0 0 / 0.12) 0 2px,
+        transparent 2px 14px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        rgb(255 255 255 / 0.04) 0 1px,
+        transparent 1px 48px
+      );
+  }
+
+  .pixelated {
+    image-rendering: pixelated;
+  }
+}
